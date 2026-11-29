@@ -2,6 +2,7 @@ import SidePanel, { SidePanelHeader, SidePanelTitle, SidePanelContent, SidePanel
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
+import { renderToString } from 'react-dom/server';
 import { useState } from 'react';
 
 interface HarnessProps {
@@ -65,6 +66,11 @@ const getPanelCard = () => getPanel().firstElementChild as HTMLElement;
 
 describe('SidePanel', () =>
 {
+	it('renders on the server', () =>
+	{
+		expect(() => renderToString(<SidePanelHarness />)).not.toThrow();
+	});
+
 	it('does not render when open=false', () =>
 	{
 		renderControlled(false);

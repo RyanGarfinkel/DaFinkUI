@@ -100,9 +100,11 @@ const SidePanel = (
 	const titleId = useId();
 	const panelId = useId();
 
-	const stack = useSyncExternalStore(
+	const getSnapshot = () => getStackSnapshot(side);
+	const stack       = useSyncExternalStore(
 		(listener) => subscribeToStack(side, listener),
-		() => getStackSnapshot(side)
+		getSnapshot,
+		getSnapshot
 	);
 	const stackOffset = computeStackOffset(stack, panelId);
 	const isBlocked    = isBlockedInStack(stack, panelId);
