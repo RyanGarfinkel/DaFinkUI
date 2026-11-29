@@ -240,6 +240,8 @@ const handle = async (req: Request): Promise<Response> => {
 	return transport.handleRequest(req);
 }
 
-export const GET    = handle;
+// The server is stateless and never pushes messages, so a GET event stream would only idle until the function times out.
+export const GET = () => new Response(null, { status: 405, headers: { Allow: 'POST, DELETE' } });
+
 export const POST   = handle;
 export const DELETE = handle;

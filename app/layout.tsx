@@ -1,5 +1,4 @@
 import { Geist, Geist_Mono } from 'next/font/google';
-import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import './globals.css';
 
@@ -53,11 +52,18 @@ export const metadata: Metadata = {
   },
 };
 
-const RootLayout = async ({ children }: Readonly<{ children: React.ReactNode; }>) => {
-  const cookieStore = await cookies();
-  const theme  = cookieStore.get('theme')?.value;
-  const isDark = theme === 'dark';
+// Applied before first paint. Reading the theme on the server would make every page dynamic.
+const THEME_SCRIPT = `
+  try
+  {
+    const stored = localStorage.getItem('theme');
+    const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', dark);
+  }
+  catch {}
+`;
 
+const RootLayout = ({ children }: Readonly<{ children: React.ReactNode; }>) => {
   return (
     <html
       lang='en'
@@ -66,10 +72,11 @@ const RootLayout = async ({ children }: Readonly<{ children: React.ReactNode; }>
         geistSans.variable,
         geistMono.variable,
         'h-full antialiased',
-        isDark ? 'dark' : '',
-      ].join(' ').trim()}
+      ].join(' ')}
     >
-      <head />
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className='min-h-full bg-surface text-text'>{children}</body>
     </html>
   );
